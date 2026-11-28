@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import uni from "@dcloudio/vite-plugin-uni";
-import uniMacle from "./node_modules/.cache/macle-uni-mp.cjs";
+import uniMacle from "@macle/uni-mp";
 
 export default defineConfig({
   plugins: [

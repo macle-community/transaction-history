@@ -93,6 +93,6 @@ app.post("/api/transactions/export-email", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Transaction History API running at http://localhost:${PORT}`);
 });

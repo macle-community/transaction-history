@@ -167,6 +167,22 @@ export function groupByMonth(items: TransactionItem[]): TransactionGroup[] {
   return Array.from(map.values());
 }
 
+function extractResponseData<T>(res: any): T {
+  const statusCode = res?.statusCode;
+  if (statusCode !== undefined && (statusCode < 200 || statusCode >= 300)) {
+    throw new Error(`Request failed (${statusCode})`);
+  }
+  const raw = res?.data !== undefined ? res.data : res;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return raw as unknown as T;
+    }
+  }
+  return raw as T;
+}
+
 export function fetchTransactions(params: {
   wallet: WalletType;
   startDate: string;
@@ -190,10 +206,15 @@ export function fetchTransactions(params: {
         pageSize: params.pageSize || 8,
       },
       success: (res) => {
-        if (res.statusCode >= 200 && res.statusCode < 300 && res.data) {
-          resolve(res.data as TransactionsResponse);
-        } else {
-          reject(new Error(`Request failed (${res.statusCode})`));
+        try {
+          const body = extractResponseData<TransactionsResponse>(res);
+          if (body && Array.isArray(body.items)) {
+            resolve(body);
+          } else {
+            reject(new Error("Invalid response from transaction server"));
+          }
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
       },
       fail: (err) => {
@@ -209,11 +230,15 @@ export function fetchTransactionById(id: string): Promise<TransactionItem> {
       url: `${API_BASE_URL}/api/transactions/${encodeURIComponent(id)}`,
       method: "GET",
       success: (res) => {
-        const body = res.data as { item?: TransactionItem; error?: string } | undefined;
-        if (res.statusCode === 200 && body?.item) {
-          resolve(body.item);
-        } else {
-          reject(new Error(body?.error || `Request failed (${res.statusCode})`));
+        try {
+          const body = extractResponseData<{ item?: TransactionItem; error?: string }>(res);
+          if (body?.item) {
+            resolve(body.item);
+          } else {
+            reject(new Error(body?.error || "Transaction item not found"));
+          }
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
       },
       fail: (err) => {
@@ -236,11 +261,15 @@ export function requestEmailExport(payload: {
       method: "POST",
       data: payload,
       success: (res) => {
-        const body = res.data as { ok?: boolean; message?: string; error?: string } | undefined;
-        if (res.statusCode >= 200 && res.statusCode < 300 && body?.ok) {
-          resolve({ ok: true, message: body.message || "PDF sent" });
-        } else {
-          reject(new Error(body?.error || `Request failed (${res.statusCode})`));
+        try {
+          const body = extractResponseData<{ ok?: boolean; message?: string; error?: string }>(res);
+          if (body?.ok) {
+            resolve({ ok: true, message: body.message || "PDF sent" });
+          } else {
+            reject(new Error(body?.error || "Failed to export PDF"));
+          }
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
       },
       fail: (err) => {
