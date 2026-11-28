@@ -27,6 +27,15 @@
         "navigationBarTextStyle": "black",
         "backgroundColor": "#F5F7F5"
       }
+    },
+    {
+      "path": "pages/insights/index",
+      "style": {
+        "navigationBarTitleText": "Spending Insights",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#F5F7F5"
+      }
     }
   ],
   "globalStyle": {

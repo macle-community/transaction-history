@@ -55,6 +55,15 @@
       </view>
     </view>
 
+    <!-- Spending Insights Link -->
+    <view class="insights-bar" @click="goInsights">
+      <view class="insights-left">
+        <text class="insights-icon">📊</text>
+        <text class="insights-label">Spending Insights & Chart Report</text>
+      </view>
+      <text class="insights-arrow">View ›</text>
+    </view>
+
     <!-- Search & Active Filter Bar -->
     <view class="search-row">
       <view class="search-box">
@@ -618,6 +627,12 @@ function goDetail(id: string) {
     url: `/pages/detail/index?id=${encodeURIComponent(id)}`,
   });
 }
+
+function goInsights() {
+  uni.navigateTo({
+    url: `/pages/insights/index?wallet=${wallet.value}&startDate=${startDate.value}&endDate=${endDate.value}&category=${encodeURIComponent(category.value)}&query=${encodeURIComponent(searchQuery.value)}`,
+  });
+}
 </script>
 
 <style scoped>
@@ -728,6 +743,40 @@ function goDetail(id: string) {
   font-size: 32rpx;
   font-weight: 700;
   color: #ffffff;
+}
+
+/* Insights Bar */
+.insights-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 24rpx;
+  border-radius: 16rpx;
+  background-color: #ffffff;
+  border: 2rpx solid #e7ece7;
+  margin-bottom: 20rpx;
+}
+
+.insights-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.insights-icon {
+  font-size: 28rpx;
+}
+
+.insights-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.insights-arrow {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #589d1e;
 }
 
 /* Search & Filter Chip */
