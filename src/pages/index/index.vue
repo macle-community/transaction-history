@@ -144,11 +144,16 @@
 
       <!-- Pagination Footer -->
       <view class="list-footer">
+        <text class="footer-count">
+          Showing {{ transactions.length }} of {{ totalItems }}
+        </text>
         <text v-if="isLoadingMore" class="footer-text">Loading more...</text>
-        <text v-else-if="!hasMore" class="footer-text">No more transactions</text>
-        <view v-else class="load-more-btn" @click="loadMore">
-          <text class="load-more-text">Load more</text>
+        <view v-else-if="hasMore" class="load-more-btn" @click="loadMore">
+          <text class="load-more-text">
+            Load more ({{ Math.max(0, totalItems - transactions.length) }} remaining)
+          </text>
         </view>
+        <text v-else class="footer-text">All transactions loaded</text>
       </view>
     </view>
 
@@ -367,9 +372,11 @@ const category = ref<TransactionCategory>("All");
 const searchQuery = ref("");
 
 // API & pagination state
+const PAGE_SIZE = 8;
 const transactions = ref<TransactionItem[]>([]);
 const summary = ref<TransactionSummary>({ pay: 0, income: 0, total: 0 });
 const page = ref(1);
+const totalItems = ref(0);
 const hasMore = ref(false);
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
@@ -419,12 +426,15 @@ async function loadTransactions(targetPage = 1, append = false) {
       category: category.value,
       query: searchQuery.value,
       page: targetPage,
-      pageSize: 8,
+      pageSize: PAGE_SIZE,
     });
-    transactions.value = append ? [...transactions.value, ...res.items] : res.items;
-    summary.value = res.summary;
-    page.value = res.pagination.page;
-    hasMore.value = res.pagination.hasMore;
+    const nextItems = append ? [...transactions.value, ...res.items] : res.items;
+    transactions.value = nextItems;
+    summary.value = res.summary || { pay: 0, income: 0, total: 0 };
+    const pag = res.pagination;
+    page.value = pag?.page ?? targetPage;
+    totalItems.value = pag?.totalItems ?? nextItems.length;
+    hasMore.value = pag?.hasMore ?? false;
   } catch (err) {
     errorMessage.value = err instanceof Error ? err.message : "Failed to load transactions";
   } finally {
@@ -868,7 +878,14 @@ function goDetail(id: string) {
 .list-footer {
   padding: 24rpx 0 12rpx;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.footer-count {
+  font-size: 22rpx;
+  color: #6b7280;
 }
 
 .footer-text {
