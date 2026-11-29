@@ -1,12 +1,28 @@
 <template>
   <view class="page">
-    <!-- Period & Wallet Pill Header -->
-    <view class="header-bar">
-      <view class="wallet-pill">
-        <text class="wallet-pill-text">{{ wallet === "main" ? "Main Wallet" : "Reward Wallet" }}</text>
+    <!-- Top Bar: Wallet Tabs + Filter Action -->
+    <view class="top-bar">
+      <view class="top-tabs">
+        <wallet-tabs :model-value="wallet" @update:model-value="switchWallet" />
       </view>
-      <text class="period-text">{{ periodLabel }}</text>
+      <view class="action-icons">
+        <view
+          class="icon-btn"
+          :class="{ 'icon-btn--active': hasCustomFilter }"
+          @click="showFilterSheet = true"
+        >
+          <text class="icon-glyph">⫶</text>
+        </view>
+      </view>
     </view>
+
+    <!-- Search & Active Filter Bar -->
+    <search-bar
+      :model-value="query"
+      :filter-label="hasCustomFilter ? activeFilterLabel : null"
+      @update:model-value="query = $event"
+      @clear-filter="resetFilters"
+    />
 
     <!-- Loading -->
     <view v-if="isLoading" class="state-card">
@@ -155,14 +171,26 @@
         </view>
       </view>
     </view>
+
+    <!-- Filter Bottom Sheet -->
+    <filter-sheet
+      v-if="showFilterSheet"
+      :start-date="startDate"
+      :end-date="endDate"
+      :preset-days="presetDays"
+      :category="category"
+      @apply="applyFilter"
+      @close="showFilterSheet = false"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import {
   CATEGORY_STYLE,
+  DATE_PRESETS,
   fetchTransactionInsights,
   formatDateDisplay,
   formatMoney,
@@ -171,14 +199,23 @@ import {
   type TransactionCategory,
   type WalletType,
 } from "../../data/transactions";
+import WalletTabs from "@/components/wallet-tabs/wallet-tabs.vue";
+import SearchBar from "@/components/search-bar/search-bar.vue";
+import FilterSheet from "@/components/filter-sheet/filter-sheet.vue";
+import type { FilterPayload } from "@/components/filter-sheet/filter-sheet.vue";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 const defaultRange = getPresetRange(30);
 
 const wallet = ref<WalletType>("main");
 const startDate = ref(defaultRange.start);
 const endDate = ref(defaultRange.end);
+const presetDays = ref<number | null>(30);
 const category = ref<TransactionCategory>("All");
 const query = ref("");
+
+const showFilterSheet = ref(false);
 
 const insights = ref<InsightsResponse | null>(null);
 const isLoading = ref(false);
@@ -187,6 +224,70 @@ const errorMessage = ref("");
 const periodLabel = computed(
   () => `${formatDateDisplay(startDate.value)} - ${formatDateDisplay(endDate.value)}`
 );
+
+const hasCustomFilter = computed(
+  () => category.value !== "All" || presetDays.value === null,
+);
+
+const activeFilterLabel = computed(() => {
+  const parts: string[] = [];
+  if (presetDays.value && presetDays.value !== 30) {
+    parts.push(`Last ${presetDays.value}d`);
+  } else if (!presetDays.value) {
+    parts.push(periodLabel.value);
+  }
+  if (category.value !== "All") {
+    parts.push(category.value);
+  }
+  return parts.join(" · ") || "Filtered";
+});
+
+/** Reverse-lookup which preset (if any) produced a given date range. */
+function matchPreset(start: string, end: string): number | null {
+  for (const preset of DATE_PRESETS) {
+    const range = getPresetRange(preset.days);
+    if (range.start === start && range.end === end) {
+      return preset.days;
+    }
+  }
+  return null;
+}
+
+function switchWallet(target: WalletType) {
+  if (wallet.value === target) return;
+  wallet.value = target;
+  loadInsights();
+}
+
+function applyFilter(payload: FilterPayload) {
+  startDate.value = payload.startDate;
+  endDate.value = payload.endDate;
+  presetDays.value = payload.presetDays;
+  category.value = payload.category;
+  showFilterSheet.value = false;
+  loadInsights();
+}
+
+function resetFilters() {
+  const range = getPresetRange(30);
+  startDate.value = range.start;
+  endDate.value = range.end;
+  presetDays.value = 30;
+  category.value = "All";
+  loadInsights();
+}
+
+// Debounced search reload (activated after onLoad so the initial
+// query assignment does not trigger a duplicate fetch)
+let initialized = false;
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(query, () => {
+  if (!initialized) return;
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    loadInsights();
+  }, SEARCH_DEBOUNCE_MS);
+});
 
 const maxMonthlyValue = computed(() => {
   if (!insights.value?.monthly.length) return 1;
@@ -248,6 +349,7 @@ onLoad((options) => {
   if (typeof options?.endDate === "string" && options.endDate) {
     endDate.value = options.endDate;
   }
+  presetDays.value = matchPreset(startDate.value, endDate.value);
   if (typeof options?.category === "string" && options.category) {
     category.value = decodeURIComponent(options.category) as TransactionCategory;
   }
@@ -255,6 +357,7 @@ onLoad((options) => {
     query.value = decodeURIComponent(options.query);
   }
   loadInsights();
+  initialized = true;
 });
 </script>
 
@@ -262,32 +365,50 @@ onLoad((options) => {
 .page {
   min-height: 100vh;
   padding: 24rpx 24rpx 48rpx;
-  background-color: #f5f7f5;
+  background-color: var(--bg-page);
 }
 
-.header-bar {
+/* Top Bar */
+.top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
   margin-bottom: 20rpx;
 }
 
-.wallet-pill {
-  padding: 8rpx 22rpx;
-  border-radius: 999rpx;
-  background-color: #eef7e3;
-  border: 2rpx solid #76b82a;
+.top-tabs {
+  flex: 1;
+  min-width: 0;
 }
 
-.wallet-pill-text {
-  font-size: 24rpx;
+.action-icons {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.icon-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background-color: var(--bg-card);
+  border: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-btn--active {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-primary-light);
+}
+
+.icon-glyph {
+  font-size: 30rpx;
+  color: var(--text-primary);
   font-weight: 600;
-  color: #558b1a;
-}
-
-.period-text {
-  font-size: 24rpx;
-  color: #6b7280;
 }
 
 .state-card {
