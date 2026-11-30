@@ -1,6 +1,8 @@
 <template>
-  <view>
-    <bottom-sheet title="Filter" @close="emit('close')">
+  <view class="sheet-mask" @click="emit('close')">
+    <view class="sheet-panel" @click.stop>
+      <view class="sheet-handle" />
+      <text class="sheet-title">Filter</text>
       <view class="sheet-section">
         <text class="section-label">Transaction Date</text>
         <pill-select
@@ -33,18 +35,19 @@
         />
       </view>
 
-      <template #actions>
+      <view class="sheet-actions">
         <view class="btn-outline" @click="emit('close')">
           <text class="btn-outline-text">Cancel</text>
         </view>
         <view class="btn-primary" @click="apply">
           <text class="btn-primary-text">Confirm</text>
         </view>
-      </template>
-    </bottom-sheet>
+      </view>
+    </view>
 
     <date-wheel-picker
       v-if="showDatePicker"
+      :visible="showDatePicker"
       :value="pickingTarget === 'start' ? draftStartDate : draftEndDate"
       @confirm="onDateConfirm"
       @close="showDatePicker = false"
@@ -53,8 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import BottomSheet from "@/components/bottom-sheet/bottom-sheet.vue";
+import { ref, watch } from "vue";
 import DateWheelPicker from "@/components/date-wheel-picker/date-wheel-picker.vue";
 import PillSelect from "@/components/pill-select/pill-select.vue";
 import type { PillOption } from "@/components/pill-select/pill-select.vue";
@@ -76,6 +78,7 @@ export interface FilterPayload {
 }
 
 const props = defineProps<{
+  visible?: boolean;
   startDate: string;
   endDate: string;
   presetDays: number | null;
@@ -87,12 +90,22 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
-// Draft state: copied from the applied filter each time the sheet is opened
-// (the parent mounts this component fresh via v-if)
 const draftStartDate = ref(props.startDate);
 const draftEndDate = ref(props.endDate);
 const draftPresetDays = ref<number | null>(props.presetDays);
 const draftCategory = ref<TransactionCategory>(props.category);
+
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) {
+      draftStartDate.value = props.startDate;
+      draftEndDate.value = props.endDate;
+      draftPresetDays.value = props.presetDays;
+      draftCategory.value = props.category;
+    }
+  },
+);
 
 const presetOptions: PillOption[] = DATE_PRESETS.map((preset) => ({
   label: preset.label,
@@ -160,6 +173,43 @@ function apply() {
 </script>
 
 <style scoped>
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sheet-panel {
+  background-color: var(--bg-card);
+  border-top-left-radius: 28rpx;
+  border-top-right-radius: 28rpx;
+  padding: 20rpx 32rpx 44rpx;
+}
+
+.sheet-handle {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background-color: #d1d5db;
+  margin: 0 auto 24rpx;
+}
+
+.sheet-title {
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-strong);
+  margin-bottom: 32rpx;
+}
+
 .sheet-section {
   margin-bottom: 32rpx;
 }
@@ -181,11 +231,14 @@ function apply() {
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
+  margin-top: 24rpx;
 }
 
 .date-box {
   width: 300rpx;
-  padding: 18rpx 20rpx;
+  height: 82rpx;
+  box-sizing: border-box;
+  padding: 0 20rpx;
   border-radius: 12rpx;
   background-color: var(--bg-field);
   display: flex;
@@ -208,9 +261,16 @@ function apply() {
   color: var(--text-muted);
 }
 
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
 .btn-outline {
   flex: 1;
   height: 84rpx;
+  margin-right: 20rpx;
   border-radius: 14rpx;
   border: 2rpx solid var(--brand-primary);
   display: flex;

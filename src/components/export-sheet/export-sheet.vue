@@ -1,5 +1,6 @@
 <template>
-  <bottom-sheet title="Select" @close="emit('close')">
+  <view>
+    <bottom-sheet title="Select" @close="emit('close')">
     <view class="export-list">
       <view class="export-option" @click="mode = 'image'">
         <view class="export-left">
@@ -27,27 +28,32 @@
     </view>
 
     <template #actions>
-      <view class="btn-outline" @click="emit('close')">
-        <text class="btn-outline-text">Cancel</text>
-      </view>
-      <view class="btn-primary" @click="emit('confirm', mode)">
-        <text class="btn-primary-text">Confirm</text>
+      <view class="sheet-actions">
+        <view class="btn-outline" @click="emit('close')">
+          <text class="btn-outline-text">Cancel</text>
+        </view>
+        <view class="btn-primary" @click="emit('confirm', mode)">
+          <text class="btn-primary-text">Confirm</text>
+        </view>
       </view>
     </template>
   </bottom-sheet>
+  </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import BottomSheet from "@/components/bottom-sheet/bottom-sheet.vue";
 
 export type ExportMode = "image" | "pdf";
 
 const props = withDefaults(
   defineProps<{
+    visible?: boolean;
     initialMode?: ExportMode;
   }>(),
   {
+    visible: false,
     initialMode: "image",
   },
 );
@@ -57,8 +63,13 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
-// Local copy so reopening the sheet always starts from the caller's choice
 const mode = ref<ExportMode>(props.initialMode);
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) mode.value = props.initialMode;
+  },
+);
 </script>
 
 <style scoped>
@@ -134,9 +145,17 @@ const mode = ref<ExportMode>(props.initialMode);
   font-weight: 700;
 }
 
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 12rpx;
+}
+
 .btn-outline {
   flex: 1;
   height: 84rpx;
+  margin-right: 20rpx;
   border-radius: 14rpx;
   border: 2rpx solid var(--brand-primary);
   display: flex;

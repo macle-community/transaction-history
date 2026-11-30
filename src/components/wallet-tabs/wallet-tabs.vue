@@ -1,17 +1,27 @@
 <template>
   <view class="wallet-tabs">
     <view
-      v-for="tab in TABS"
-      :key="tab.value"
       class="wallet-tab"
-      :class="{ 'wallet-tab--active': tab.value === modelValue }"
-      @click="emit('update:modelValue', tab.value)"
+      :class="{ 'wallet-tab--active': modelValue === 'main' }"
+      @click="emit('update:modelValue', 'main')"
     >
       <text
         class="wallet-tab-text"
-        :class="{ 'wallet-tab-text--active': tab.value === modelValue }"
+        :class="{ 'wallet-tab-text--active': modelValue === 'main' }"
       >
-        {{ tab.label }}
+        Main
+      </text>
+    </view>
+    <view
+      class="wallet-tab"
+      :class="{ 'wallet-tab--active': modelValue === 'reward' }"
+      @click="emit('update:modelValue', 'reward')"
+    >
+      <text
+        class="wallet-tab-text"
+        :class="{ 'wallet-tab-text--active': modelValue === 'reward' }"
+      >
+        Reward
       </text>
     </view>
   </view>
@@ -27,11 +37,6 @@ defineProps<{
 const emit = defineEmits<{
   (e: "update:modelValue", value: WalletType): void;
 }>();
-
-const TABS: { label: string; value: WalletType }[] = [
-  { label: "Main", value: "main" },
-  { label: "Reward", value: "reward" },
-];
 </script>
 
 <style scoped>

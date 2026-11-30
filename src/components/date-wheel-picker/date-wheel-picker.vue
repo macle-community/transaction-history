@@ -1,10 +1,11 @@
 <template>
-  <bottom-sheet
-    title="Choose Time"
-    :show-handle="false"
-    :z-index="1100"
-    @close="emit('close')"
-  >
+  <view>
+    <bottom-sheet
+      title="Choose Time"
+      :show-handle="false"
+      :z-index="1100"
+      @close="emit('close')"
+    >
     <view class="picker-headers">
       <text class="picker-header-text">Day</text>
       <text class="picker-header-text">Month</text>
@@ -50,24 +51,33 @@
     </picker-view>
 
     <template #actions>
-      <view class="btn-outline" @click="emit('close')">
-        <text class="btn-outline-text">Cancel</text>
-      </view>
-      <view class="btn-primary" @click="confirm">
-        <text class="btn-primary-text">OK</text>
+      <view class="sheet-actions">
+        <view class="btn-outline" @click="emit('close')">
+          <text class="btn-outline-text">Cancel</text>
+        </view>
+        <view class="btn-primary" @click="confirm">
+          <text class="btn-primary-text">OK</text>
+        </view>
       </view>
     </template>
   </bottom-sheet>
+  </view>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import BottomSheet from "@/components/bottom-sheet/bottom-sheet.vue";
 
-const props = defineProps<{
-  /** Currently selected ISO date (YYYY-MM-DD) */
-  value: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    visible?: boolean;
+    /** Currently selected ISO date (YYYY-MM-DD) */
+    value: string;
+  }>(),
+  {
+    visible: false,
+  },
+);
 
 const emit = defineEmits<{
   (e: "confirm", isoDate: string): void;
@@ -77,12 +87,24 @@ const emit = defineEmits<{
 const pickerYears = ["2022", "2023", "2024", "2025", "2026"];
 const pickerMonths = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
 
-const [initYear, initMonth, initDay] = props.value.split("-");
-const pickerValue = ref<[number, number, number]>([
-  Math.max(0, Number(initDay) - 1),
-  Math.max(0, pickerMonths.indexOf(initMonth ?? "")),
-  Math.max(0, pickerYears.indexOf(initYear ?? "")),
-]);
+function syncFromValue(val?: string): [number, number, number] {
+  if (!val) return [0, 0, 0];
+  const [y, m, d] = val.split("-");
+  return [
+    Math.max(0, Number(d) - 1),
+    Math.max(0, pickerMonths.indexOf(m ?? "")),
+    Math.max(0, pickerYears.indexOf(y ?? "")),
+  ];
+}
+
+const pickerValue = ref<[number, number, number]>(syncFromValue(props.value));
+
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) pickerValue.value = syncFromValue(props.value);
+  },
+);
 
 const daysInSelectedMonth = computed(() => {
   const year = Number(pickerYears[pickerValue.value[2]] || pickerYears[pickerYears.length - 1]);
@@ -149,9 +171,17 @@ function confirm() {
   color: var(--brand-primary);
 }
 
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 12rpx;
+}
+
 .btn-outline {
   flex: 1;
   height: 84rpx;
+  margin-right: 20rpx;
   border-radius: 14rpx;
   border: 2rpx solid var(--brand-primary);
   display: flex;

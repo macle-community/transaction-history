@@ -46,10 +46,8 @@
 
     <!-- Transaction List Grouped by Month -->
     <view v-else-if="groupedTransactions.length > 0" class="groups-wrap">
-      <transaction-month-group
-        v-for="group in groupedTransactions"
-        :key="group.monthKey"
-        :group="group"
+      <transaction-list
+        :groups="groupedTransactions"
         @select="goDetail"
       />
       <list-footer
@@ -73,6 +71,7 @@
     <!-- Filter Bottom Sheet -->
     <filter-sheet
       v-if="showFilterSheet"
+      :visible="showFilterSheet"
       :start-date="startDate"
       :end-date="endDate"
       :preset-days="presetDays"
@@ -84,6 +83,7 @@
     <!-- Export Bottom Sheet -->
     <export-sheet
       v-if="showExportSheet"
+      :visible="showExportSheet"
       @confirm="confirmExport"
       @close="showExportSheet = false"
     />
@@ -104,7 +104,7 @@ import SummaryCard from "@/components/summary-card/summary-card.vue";
 import SearchBar from "@/components/search-bar/search-bar.vue";
 import ErrorBanner from "@/components/error-banner/error-banner.vue";
 import SkeletonList from "@/components/skeleton-list/skeleton-list.vue";
-import TransactionMonthGroup from "@/components/transaction-month-group/transaction-month-group.vue";
+import TransactionList from "@/components/transaction-list/transaction-list.vue";
 import ListFooter from "@/components/list-footer/list-footer.vue";
 import EmptyState from "@/components/empty-state/empty-state.vue";
 import FilterSheet from "@/components/filter-sheet/filter-sheet.vue";

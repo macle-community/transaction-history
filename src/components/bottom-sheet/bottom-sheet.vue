@@ -16,6 +16,12 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({
+  options: {
+    multipleSlots: true,
+  },
+});
+
 withDefaults(
   defineProps<{
     /** Title rendered centered above the content */

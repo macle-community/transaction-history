@@ -175,6 +175,7 @@
     <!-- Filter Bottom Sheet -->
     <filter-sheet
       v-if="showFilterSheet"
+      :visible="showFilterSheet"
       :start-date="startDate"
       :end-date="endDate"
       :preset-days="presetDays"
