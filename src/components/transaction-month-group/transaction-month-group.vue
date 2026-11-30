@@ -1,3 +1,4 @@
+<!-- Single month card displaying a month header and its transaction rows; emits "select" on row tap -->
 <template>
   <view class="month-card">
     <view class="month-header">

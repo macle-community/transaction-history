@@ -1,5 +1,10 @@
+<!--
+  Transaction Detail Page:
+  Reads the "id" query param in onLoad() and renders a receipt view with copy & invoice actions.
+-->
 <template>
   <view class="page">
+    <!-- v-if / v-else-if / v-else renders mutually exclusive loading, error, or receipt states -->
     <view v-if="isLoading" class="loading-card">
       <text class="loading-text">Loading transaction...</text>
     </view>

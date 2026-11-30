@@ -1,3 +1,8 @@
+<!--
+  Reusable BottomSheet modal container:
+  - Tapping the dark backdrop emits "close"; "@click.stop" on .sheet-panel prevents inner clicks from bubbling up.
+  - <slot /> renders default body content; <slot name="actions" /> renders footer buttons when provided.
+-->
 <template>
   <view
     class="sheet-mask"
@@ -16,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+// multipleSlots: true is required by miniapp runtimes when a component defines more than one <slot>
 defineOptions({
   options: {
     multipleSlots: true,
@@ -55,6 +61,7 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  animation: sheetFadeIn 0.2s ease-out;
 }
 
 .sheet-panel {
@@ -62,6 +69,25 @@ const emit = defineEmits<{
   border-top-left-radius: 28rpx;
   border-top-right-radius: 28rpx;
   padding: 20rpx 32rpx 44rpx;
+  animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheetFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .sheet-handle {

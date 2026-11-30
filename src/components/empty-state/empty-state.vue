@@ -1,3 +1,4 @@
+<!-- Reusable empty-state card with an optional action button ("@click='emit(\"action\")'") -->
 <template>
   <view class="empty-card">
     <text class="empty-icon">{{ icon }}</text>

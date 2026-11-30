@@ -1,3 +1,5 @@
+// Vue "composable" (reusable stateful logic): any component can call useTransactionList()
+// to get reactive state (ref) and actions without duplicating API/pagination code.
 import { ref, watch } from "vue";
 import { onPullDownRefresh, onReachBottom } from "@dcloudio/uni-app";
 import {
@@ -19,6 +21,7 @@ const SEARCH_DEBOUNCE_MS = 250;
 export function useTransactionList() {
   const defaultRange = getPresetRange(30);
 
+  // Reactive filter state (changing any .value triggers Vue updates / watchers)
   const wallet = ref<WalletType>("main");
   const startDate = ref(defaultRange.start);
   const endDate = ref(defaultRange.end);
@@ -26,6 +29,7 @@ export function useTransactionList() {
   const category = ref<TransactionCategory>("All");
   const searchQuery = ref("");
 
+  // Reactive list & loading/error state bound to the page template
   const transactions = ref<TransactionItem[]>([]);
   const summary = ref<TransactionSummary>({ pay: 0, income: 0, total: 0 });
   const page = ref(1);
@@ -35,6 +39,7 @@ export function useTransactionList() {
   const isLoadingMore = ref(false);
   const errorMessage = ref("");
 
+  // Fetches one page of transactions; append=true keeps existing items for "Load more"
   async function loadTransactions(targetPage = 1, append = false) {
     if (append) {
       if (isLoadingMore.value || !hasMore.value) return;

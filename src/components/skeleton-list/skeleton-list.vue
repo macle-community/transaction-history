@@ -1,3 +1,4 @@
+<!-- Loading placeholder card: renders "rows" skeleton items using v-for="n in rows" -->
 <template>
   <view class="skeleton-card">
     <view v-for="n in rows" :key="n" class="skeleton-row">

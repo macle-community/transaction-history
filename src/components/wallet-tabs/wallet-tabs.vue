@@ -1,3 +1,4 @@
+<!-- Top-bar Main / Reward tab switcher using Vue's v-model ("modelValue" + "update:modelValue") -->
 <template>
   <view class="wallet-tabs">
     <view

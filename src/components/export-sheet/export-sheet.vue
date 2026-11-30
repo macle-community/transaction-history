@@ -1,3 +1,4 @@
+<!-- Export bottom sheet: lets the user choose Image or PDF export and emits "confirm" with the selected mode -->
 <template>
   <view>
     <bottom-sheet title="Select" @close="emit('close')">

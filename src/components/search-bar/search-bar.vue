@@ -1,3 +1,4 @@
+<!-- Search input with clear ("✕") button and an optional removable active-filter chip -->
 <template>
   <view class="search-row">
     <view class="search-box">

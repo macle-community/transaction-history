@@ -1,3 +1,7 @@
+<!--
+  Spending Insights & Chart Report Page:
+  Displays category breakdown, top recipients, and a monthly Pay vs Income bar chart.
+-->
 <template>
   <view class="page">
     <!-- Top Bar: Wallet Tabs + Filter Action -->

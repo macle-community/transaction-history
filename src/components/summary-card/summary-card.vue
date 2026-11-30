@@ -1,3 +1,4 @@
+<!-- Gradient summary banner showing Pay, Income, and Total ETB amounts passed in via props -->
 <template>
   <view class="summary-card">
     <view class="summary-col">

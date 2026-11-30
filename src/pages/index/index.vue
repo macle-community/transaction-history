@@ -1,7 +1,13 @@
+<!--
+  Main Transaction History Page:
+  - Uses child components (<wallet-tabs>, <summary-card>, <search-bar>, <transaction-list>, etc.)
+  - Passes data down via props (":prop") and listens to child events ("@event")
+-->
 <template>
   <view class="page">
     <!-- Top Bar: Wallet Tabs + Actions -->
     <view class="top-bar">
+      <!-- ":model-value" passes the active wallet; "@update:model-value" calls switchWallet when a tab is clicked -->
       <wallet-tabs :model-value="wallet" @update:model-value="switchWallet" />
 
       <view class="action-icons">
@@ -68,7 +74,7 @@
       @action="resetAll"
     />
 
-    <!-- Filter Bottom Sheet -->
+    <!-- Filter Bottom Sheet: v-if mounts/unmounts the sheet cleanly when showFilterSheet toggles -->
     <filter-sheet
       v-if="showFilterSheet"
       :visible="showFilterSheet"

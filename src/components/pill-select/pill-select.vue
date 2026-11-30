@@ -1,3 +1,8 @@
+<!--
+  Reusable grid selector:
+  Implements Vue's v-model contract ("modelValue" prop + "update:modelValue" event)
+  so parents can bind to it with ":model-value" and "@update:model-value".
+-->
 <template>
   <view
     class="pill-group"

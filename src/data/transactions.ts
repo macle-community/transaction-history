@@ -1,3 +1,7 @@
+/**
+ * Shared domain types, formatting/grouping helpers, and API client functions
+ * (with local mock fallback) used across pages and components.
+ */
 export type WalletType = "main" | "reward";
 
 export type TransactionCategory =

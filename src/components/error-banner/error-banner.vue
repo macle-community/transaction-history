@@ -1,3 +1,4 @@
+<!-- Reusable error banner displaying an error message and a Retry button -->
 <template>
   <view class="error-banner">
     <view class="error-text-wrap">

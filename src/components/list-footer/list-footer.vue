@@ -1,3 +1,4 @@
+<!-- Pagination footer: shows loaded/total count and either "Loading more...", a "Load more" button, or completion text -->
 <template>
   <view class="list-footer">
     <text class="footer-count">

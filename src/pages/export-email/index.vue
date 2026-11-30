@@ -1,7 +1,12 @@
+<!--
+  Export PDF to Email Page:
+  Receives active filter params via onLoad() URL query, validates email with computed(), and submits via API.
+-->
 <template>
   <view class="page">
     <view class="card">
       <text class="field-label">Email Address</text>
+      <!-- v-model creates two-way binding between the <input> text and the reactive "email" ref -->
       <input
         v-model="email"
         class="email-input"
@@ -36,6 +41,7 @@ const startDate = ref("");
 const endDate = ref("");
 const category = ref<TransactionCategory>("All");
 
+// onLoad receives route query params passed from uni.navigateTo({ url: ... })
 onLoad((options) => {
   if (options?.wallet === "reward") wallet.value = "reward";
   if (typeof options?.startDate === "string") startDate.value = options.startDate;
@@ -45,6 +51,7 @@ onLoad((options) => {
   }
 });
 
+// computed() re-evaluates automatically whenever email.value changes
 const isValidEmail = computed(() => {
   const val = email.value.trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);

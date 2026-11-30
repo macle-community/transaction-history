@@ -1,3 +1,4 @@
+<!-- Grouped transaction list: loops over month groups and their items, emitting "select" with the clicked item ID -->
 <template>
   <view class="groups-wrap">
     <view v-for="group in groups" :key="group.monthKey" class="month-card">

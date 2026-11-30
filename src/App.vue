@@ -1,4 +1,6 @@
+<!-- Root application component: runs global lifecycle hooks and defines shared CSS variables -->
 <script setup lang="ts">
+// onLaunch is a uni-app lifecycle hook that runs once when the miniapp starts
 import { onLaunch } from "@dcloudio/uni-app";
 
 onLaunch(() => {

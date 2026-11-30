@@ -1,3 +1,8 @@
+<!--
+  Filter bottom sheet:
+  - Keeps local draft refs (draftStartDate, draftEndDate, draftPresetDays, draftCategory)
+    so the parent list only reloads when the user taps "Confirm" (emit("apply", ...)).
+-->
 <template>
   <view class="sheet-mask" @click="emit('close')">
     <view class="sheet-panel" @click.stop>
@@ -184,6 +189,7 @@ function apply() {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  animation: sheetFadeIn 0.2s ease-out;
 }
 
 .sheet-panel {
@@ -191,6 +197,25 @@ function apply() {
   border-top-left-radius: 28rpx;
   border-top-right-radius: 28rpx;
   padding: 20rpx 32rpx 44rpx;
+  animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheetFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .sheet-handle {

@@ -1,5 +1,16 @@
+<!--
+  Vue Single File Component (SFC) has 3 sections:
+  1. <template>       -> HTML/uni-app markup & reactive bindings
+  2. <script setup>   -> Component logic, props, state, and events
+  3. <style scoped>   -> CSS scoped only to this component
+-->
 <template>
   <view>
+    <!--
+      Reusable BottomSheet wrapper:
+      - ":show-handle" / ":z-index" use ":" (v-bind) to pass JS booleans/numbers instead of strings
+      - "@close" listens for the "close" event emitted by BottomSheet and forwards it to our parent
+    -->
     <bottom-sheet
       title="Choose Time"
       :show-handle="false"
@@ -12,14 +23,21 @@
       <text class="picker-header-text">Year</text>
     </view>
 
+    <!--
+      uni-app wheel picker:
+      - ":value" binds the currently selected [dayIndex, monthIndex, yearIndex] tuple
+      - "@change" runs onWheelChange whenever the user scrolls any column
+    -->
     <picker-view
       class="date-wheel"
       indicator-style="height: 80rpx;"
       :value="pickerValue"
       @change="onWheelChange"
     >
+      <!-- "v-for" loops over an array; ":key" gives Vue a unique ID to track each item efficiently -->
       <picker-view-column>
         <view v-for="(d, i) in pickerDays" :key="d" class="wheel-item">
+          <!-- ":class" conditionally applies "wheel-text--active" when this row index matches the selected day -->
           <text
             class="wheel-text"
             :class="{ 'wheel-text--active': i === pickerValue[0] }"
@@ -50,6 +68,7 @@
       </picker-view-column>
     </picker-view>
 
+    <!-- Named slot "#actions": injects these buttons into BottomSheet's <slot name="actions" /> -->
     <template #actions>
       <view class="sheet-actions">
         <view class="btn-outline" @click="emit('close')">
@@ -64,10 +83,12 @@
   </view>
 </template>
 
+<!-- "setup" lets us write Composition API code directly without returning an object; "lang='ts'" enables TypeScript -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import BottomSheet from "@/components/bottom-sheet/bottom-sheet.vue";
 
+// defineProps declares inputs passed from the parent; withDefaults supplies fallback values for optional props
 const props = withDefaults(
   defineProps<{
     visible?: boolean;
@@ -79,6 +100,7 @@ const props = withDefaults(
   },
 );
 
+// defineEmits declares custom events this component can send back up to its parent via emit(...)
 const emit = defineEmits<{
   (e: "confirm", isoDate: string): void;
   (e: "close"): void;
@@ -87,6 +109,7 @@ const emit = defineEmits<{
 const pickerYears = ["2022", "2023", "2024", "2025", "2026"];
 const pickerMonths = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
 
+// Converts an ISO date string ("YYYY-MM-DD") into [dayIndex, monthIndex, yearIndex] for <picker-view>
 function syncFromValue(val?: string): [number, number, number] {
   if (!val) return [0, 0, 0];
   const [y, m, d] = val.split("-");
@@ -97,8 +120,10 @@ function syncFromValue(val?: string): [number, number, number] {
   ];
 }
 
+// ref() creates a reactive variable; Vue automatically updates the UI when pickerValue.value changes
 const pickerValue = ref<[number, number, number]>(syncFromValue(props.value));
 
+// watch() runs a callback whenever a reactive source (here props.visible) changes
 watch(
   () => props.visible,
   (val) => {
@@ -106,6 +131,7 @@ watch(
   },
 );
 
+// computed() derives a cached reactive value that recalculates only when its dependencies (pickerValue) change
 const daysInSelectedMonth = computed(() => {
   const year = Number(pickerYears[pickerValue.value[2]] || pickerYears[pickerYears.length - 1]);
   const month = Number(pickerMonths[pickerValue.value[1]] || "1");
@@ -116,12 +142,14 @@ const pickerDays = computed(() =>
   Array.from({ length: daysInSelectedMonth.value }, (_, i) => String(i + 1).padStart(2, "0")),
 );
 
+// Updates pickerValue on scroll and clamps the day index if the user switched to a shorter month (e.g. Feb)
 function onWheelChange(e: { detail: { value: number[] } }) {
   const [rawDay, monthIdx, yearIdx] = e.detail.value;
   const maxDays = daysInSelectedMonth.value;
   pickerValue.value = [Math.min(rawDay, maxDays - 1), monthIdx, yearIdx];
 }
 
+// Builds the selected "YYYY-MM-DD" string and sends it to the parent via the "confirm" event
 function confirm() {
   const [dayIdx, monthIdx, yearIdx] = pickerValue.value;
   const y = pickerYears[yearIdx] || pickerYears[pickerYears.length - 1];
@@ -131,6 +159,7 @@ function confirm() {
 }
 </script>
 
+<!-- "scoped" isolates these CSS classes so they only style elements in this component -->
 <style scoped>
 .picker-headers {
   display: flex;
